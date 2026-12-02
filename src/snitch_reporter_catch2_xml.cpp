@@ -256,7 +256,7 @@ void reporter::report(const registry& r, const snitch::event::data& event) noexc
                     *this, r, "Skip",
                     {{"filename", make_escaped(e.location.file)},
                      {"line", make_string(e.location.line)}});
-                print(*this, r, e.message);
+                print(*this, r, make_escaped(e.message));
                 close(*this, r, "Skip");
             },
             [&](const snitch::event::assertion_failed& e) { report_assertion(*this, r, e, false); },
