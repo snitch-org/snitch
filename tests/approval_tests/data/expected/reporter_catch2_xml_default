@@ -261,7 +261,7 @@
   </TestCase>
   <TestCase name="test SKIP" tags="" filename="*testing_reporters.cpp" line="*">
     <Skip filename="*testing_reporters.cpp" line="*">
-      not interesting
+      not interesting &lt;&amp;&gt;
     </Skip>
     <OverallResult success="true" skips="1" durationInSeconds="*"/>
   </TestCase>

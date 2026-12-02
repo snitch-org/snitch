@@ -288,7 +288,7 @@ finished: test unexpected throw in check & section mayfail (*)
 starting: test SKIP at *testing_reporters.cpp:*
 skipped: running test case "test SKIP"
           at *testing_reporters.cpp:*
-          not interesting
+          not interesting <&>
 finished: test SKIP (*)
 starting: test INFO at *testing_reporters.cpp:*
 failed: running test case "test INFO"

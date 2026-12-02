@@ -145,7 +145,7 @@ void register_tests_for_reporters(snitch::registry& r) {
         });
 #endif
 
-    r.add({"test SKIP"}, SNITCH_CURRENT_LOCATION, []() { SNITCH_SKIP("not interesting"); });
+    r.add({"test SKIP"}, SNITCH_CURRENT_LOCATION, []() { SNITCH_SKIP("not interesting <&>"); });
 
     r.add({"test INFO"}, SNITCH_CURRENT_LOCATION, []() {
         SNITCH_INFO("info");
