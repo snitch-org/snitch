@@ -144,7 +144,7 @@
 ##teamCity[blockClosed name='section 1']
 ##teamCity[testFinished name='test unexpected throw in check & section mayfail' duration='*']
 ##teamCity[testStarted name='test SKIP']
-##teamCity[testIgnored name='test SKIP' message='*testing_reporters.cpp:*|n  not interesting']
+##teamCity[testIgnored name='test SKIP' message='*testing_reporters.cpp:*|n  not interesting <&>']
 ##teamCity[testFinished name='test SKIP' duration='*']
 ##teamCity[testStarted name='test INFO']
 ##teamCity[testFailed name='test INFO' message='*testing_reporters.cpp:*|nwith info|n  failure']

@@ -86,7 +86,7 @@ allowed failure: running test case "test unexpected throw in check & section may
           unexpected std::exception caught; message: unexpected error
 skipped: running test case "test SKIP"
           at *testing_reporters.cpp:*
-          not interesting
+          not interesting <&>
 failed: running test case "test INFO"
           at *testing_reporters.cpp:*
           with info
