@@ -616,6 +616,12 @@
     </Failure>
     <OverallResult success="false" skips="0" durationInSeconds="*"/>
   </TestCase>
-  <OverallResults successes="44" failures="48" expectedFailures="4" skips="2"/>
-  <OverallResultsCases successes="16" failures="28" expectedFailures="4" skips="2"/>
+  <TestCase name="test escape very long mixed" tags="" filename="*reporter_catch2_xml.cpp" line="*">
+    <Failure filename="*reporter_catch2_xml.cpp" line="*">
+      &lt;&amp;...
+    </Failure>
+    <OverallResult success="false" skips="0" durationInSeconds="*"/>
+  </TestCase>
+  <OverallResults successes="44" failures="49" expectedFailures="4" skips="2"/>
+  <OverallResultsCases successes="16" failures="29" expectedFailures="4" skips="2"/>
 </Catch2TestRun>
