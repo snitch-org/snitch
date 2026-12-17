@@ -20,6 +20,10 @@ TEST_CASE("xml reporter", "[reporters]") {
         SNITCH_FAIL(std::string(2 * snitch::max_message_length, '&'));
     });
 
+    framework.registry.add({"test escape very long mixed"}, SNITCH_CURRENT_LOCATION, [] {
+        SNITCH_FAIL("<&" + std::string(2 * snitch::max_message_length, 'x'));
+    });
+
     std::optional<snitch::reporter::catch2_xml::reporter> reporter;
     auto init      = [&](snitch::registry& r) { reporter.emplace(r); };
     auto configure = [&](snitch::registry& r, std::string_view k, std::string_view v) noexcept {

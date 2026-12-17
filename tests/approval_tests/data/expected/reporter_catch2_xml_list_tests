@@ -432,4 +432,13 @@
       <Line>*</Line>
     </SourceInfo>
   </TestCase>
+  <TestCase>
+    <Name>test escape very long mixed</Name>
+    <ClassName/>
+    <Tags/>
+    <SourceInfo>
+      <File>*reporter_catch2_xml.cpp</File>
+      <Line>*</Line>
+    </SourceInfo>
+  </TestCase>
 </MatchingTests>
