@@ -125,6 +125,32 @@ struct tracked_matcher {
 } // namespace snitch::matchers
 
 #if defined(SNITCH_TEST_WITH_SNITCH)
+namespace {
+template<typename T>
+struct typed_fixture : test_fixture {
+    T value{};
+};
+
+using fixture_types = snitch::type_list<int, float>;
+} // namespace
+
+TEMPLATE_TEST_CASE_METHOD(typed_fixture, "test with template fixture", "[fixture]", int, float) {
+    const auto& id = snitch::impl::get_current_test().test.id;
+    CHECK(id.fixture == "typed_fixture"sv);
+    CHECK(id.type == snitch::type_name<TestType>);
+    CHECK((std::is_same_v<decltype(this->value), TestType>));
+    CHECK(test_fixture_instances == 1u);
+}
+
+TEMPLATE_LIST_TEST_CASE_METHOD(
+    typed_fixture, "test with template fixture and type list", "[fixture]", fixture_types) {
+    const auto& id = snitch::impl::get_current_test().test.id;
+    CHECK(id.fixture == "typed_fixture"sv);
+    CHECK(id.type == snitch::type_name<TestType>);
+    CHECK((std::is_same_v<decltype(this->value), TestType>));
+    CHECK(test_fixture_instances == 1u);
+}
+
 TEST_CASE("check macros with commas") {
     REQUIRE(foo<1, 2, 3>() == 0);
     REQUIRE_FALSE(foo<1, 2, 3>() != 0);
