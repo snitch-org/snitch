@@ -76,19 +76,19 @@ struct filter_result {
     bool implicit = false;
 };
 
-SNITCH_EXPORT [[nodiscard]] filter_result
+[[nodiscard]] SNITCH_EXPORT filter_result
 filter_result_and(filter_result first, filter_result second) noexcept;
 
-SNITCH_EXPORT [[nodiscard]] filter_result
+[[nodiscard]] SNITCH_EXPORT filter_result
 filter_result_or(filter_result first, filter_result second) noexcept;
 
-SNITCH_EXPORT [[nodiscard]] filter_result
+[[nodiscard]] SNITCH_EXPORT filter_result
 is_filter_match_name(std::string_view name, std::string_view filter) noexcept;
 
-SNITCH_EXPORT [[nodiscard]] filter_result
+[[nodiscard]] SNITCH_EXPORT filter_result
 is_filter_match_tags(std::string_view tags, std::string_view filter) noexcept;
 
-SNITCH_EXPORT [[nodiscard]] filter_result
+[[nodiscard]] SNITCH_EXPORT filter_result
 is_filter_match_id(std::string_view name, std::string_view tags, std::string_view filter) noexcept;
 
 using print_function  = function_ref<void(std::string_view) noexcept>;
