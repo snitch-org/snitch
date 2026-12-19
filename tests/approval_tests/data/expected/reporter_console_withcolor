@@ -86,7 +86,7 @@
           [1;36munexpected std::exception caught; message: unexpected error[0m
 [1;33mskipped: [0mrunning test case "[1;35mtest SKIP[0m"
           at *testing_reporters.cpp:*
-          [1;36mnot interesting[0m
+          [1;36mnot interesting <&>[0m
 [1;31mfailed: [0mrunning test case "[1;35mtest INFO[0m"
           at *testing_reporters.cpp:*
           with [1;35minfo[0m
