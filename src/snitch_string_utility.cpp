@@ -3,6 +3,7 @@
 #include "snitch/snitch_error_handling.hpp"
 
 #include <algorithm> // for std::rotate, std::copy
+#include <optional>
 
 namespace snitch {
 namespace {
@@ -112,19 +113,20 @@ bool escape_all_or_truncate(
     small_string_span string, std::string_view pattern, std::string_view replacement) {
 
     if (replacement.size() <= pattern.size()) {
-        assertion_failed("escape_all() requires a replacement that is longer than the pattern");
+        assertion_failed(
+            "escape_all_or_truncate() requires a replacement that is longer than the pattern");
     }
 
-    const std::size_t char_diff = replacement.size() - pattern.size();
-    std::string_view  sv(string.begin(), string.size());
-    auto              pos           = sv.find(pattern);
-    auto              last_full_pos = sv.size();
-    bool              overflow      = false;
+    const std::size_t          char_diff = replacement.size() - pattern.size();
+    std::string_view           sv(string.begin(), string.size());
+    auto                       pos           = sv.find(pattern);
+    std::optional<std::size_t> last_full_pos = std::nullopt;
+    bool                       overflow      = false;
 
     constexpr std::size_t num_dots = 3u;
 
     while (pos != sv.npos) {
-        if (string.capacity() - pos >= num_dots) {
+        if (string.capacity() - pos < num_dots + replacement.size() && !last_full_pos.has_value()) {
             last_full_pos = pos;
         }
 
@@ -135,19 +137,18 @@ bool escape_all_or_truncate(
         // Replace pattern by replacement
         pos = replace_larger(string, char_diff, pos, replacement);
 
-        if (string.capacity() - pos >= num_dots) {
-            last_full_pos = pos;
-        }
-
         // Find next occurrence
         sv  = {string.begin(), string.size()};
         pos = sv.find(pattern, pos);
     }
 
     if (overflow) {
-        // Truncate to a suitable position, avoiding to truncate the replacement in half
-        // (which could result in incorrectly escaped data).
-        string.resize(last_full_pos);
+        if (last_full_pos.has_value()) {
+            // Truncate to a suitable position, avoiding to truncate the replacement in half
+            // (which could result in incorrectly escaped data).
+            string.resize(last_full_pos.value());
+        }
+
         truncate_end(string);
     }
 

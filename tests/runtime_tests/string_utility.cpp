@@ -922,13 +922,36 @@ TEST_CASE("escape_all_or_truncate", "[utility]") {
             e{"abaca", true});
     }
 
+    SECTION("optimise overflow") {
+        CHECK(escape<7>("abbbbbb", "a", "aa") == e{"aabb...", false});
+        CHECK(escape<8>("abbbbbb", "a", "aa") == e{"aabbbbbb", true});
+
+        CHECK(escape<7>("babbbbb", "a", "aa") == e{"baab...", false});
+        CHECK(escape<8>("babbbbb", "a", "aa") == e{"baabbbbb", true});
+
+        CHECK(escape<7>("bbabbbb", "a", "aa") == e{"bbaa...", false});
+        CHECK(escape<8>("bbabbbb", "a", "aa") == e{"bbaabbbb", true});
+
+        CHECK(escape<7>("bbbabbb", "a", "aa") == e{"bbb...", false});
+        CHECK(escape<8>("bbbabbb", "a", "aa") == e{"bbbaabbb", true});
+
+        CHECK(escape<7>("bbbbabb", "a", "aa") == e{"bbbb...", false});
+        CHECK(escape<8>("bbbbabb", "a", "aa") == e{"bbbbaabb", true});
+
+        CHECK(escape<7>("bbbbbab", "a", "aa") == e{"bbbb...", false});
+        CHECK(escape<8>("bbbbbab", "a", "aa") == e{"bbbbbaab", true});
+
+        CHECK(escape<7>("bbbbbba", "a", "aa") == e{"bbbb...", false});
+        CHECK(escape<8>("bbbbbba", "a", "aa") == e{"bbbbbbaa", true});
+    }
+
 #if SNITCH_WITH_EXCEPTIONS
     SECTION("with replacement smaller than pattern") {
         assertion_exception_enabler enabler;
 
         CHECK_THROWS_WHAT(
             escape<5>("abaca", "aa", "a"), assertion_exception,
-            "escape_all() requires a replacement that is longer than the pattern");
+            "escape_all_or_truncate() requires a replacement that is longer than the pattern");
     }
 #endif
 }
