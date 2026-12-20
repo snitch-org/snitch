@@ -330,6 +330,10 @@ public:
         return span()[i];
     }
 };
+
+// Template deduction guide.
+template<typename T, typename... U>
+small_vector(T, U...) -> small_vector<T, 1 + sizeof...(U)>;
 } // namespace snitch
 
 #endif

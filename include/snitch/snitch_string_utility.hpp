@@ -65,6 +65,15 @@ constexpr small_string<N> resize_or_truncate(std::string_view str) noexcept {
 [[nodiscard]] SNITCH_EXPORT bool escape_all_or_truncate(
     small_string_span string, std::string_view pattern, std::string_view replacement);
 
+struct escape_spec {
+    std::string_view pattern;
+    std::string_view replacement;
+};
+
+// Requires: escapes[i].replacement.length() > escapes[i].pattern.length() for all i
+[[nodiscard]] SNITCH_EXPORT bool
+escape_all_or_truncate(small_string_span string, small_vector_span<const escape_spec> escapes);
+
 [[nodiscard]] SNITCH_EXPORT std::size_t
                             find_first_not_escaped(std::string_view str, char c) noexcept;
 

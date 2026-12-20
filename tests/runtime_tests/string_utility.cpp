@@ -878,6 +878,14 @@ escape(std::string_view str, std::string_view pattern, std::string_view replacem
     bool                    success = escape_all_or_truncate(out, pattern, replacement);
     return {out, success};
 }
+
+template<std::size_t N>
+escape_result<N>
+escape(std::string_view str, snitch::small_vector_span<const snitch::escape_spec> escapes) {
+    snitch::small_string<N> out     = str;
+    bool                    success = escape_all_or_truncate(out, escapes);
+    return {out, success};
+}
 } // namespace escape_test
 
 TEST_CASE("escape_all_or_truncate", "[utility]") {
@@ -922,13 +930,170 @@ TEST_CASE("escape_all_or_truncate", "[utility]") {
             e{"abaca", true});
     }
 
+    SECTION("optimise overflow") {
+        CHECK(escape<7>("abbbbbb", "a", "aa") == e{"aabb...", false});
+        CHECK(escape<8>("abbbbbb", "a", "aa") == e{"aabbbbbb", true});
+
+        CHECK(escape<7>("babbbbb", "a", "aa") == e{"baab...", false});
+        CHECK(escape<8>("babbbbb", "a", "aa") == e{"baabbbbb", true});
+
+        CHECK(escape<7>("bbabbbb", "a", "aa") == e{"bbaa...", false});
+        CHECK(escape<8>("bbabbbb", "a", "aa") == e{"bbaabbbb", true});
+
+        CHECK(escape<7>("bbbabbb", "a", "aa") == e{"bbb...", false});
+        CHECK(escape<8>("bbbabbb", "a", "aa") == e{"bbbaabbb", true});
+
+        CHECK(escape<7>("bbbbabb", "a", "aa") == e{"bbbb...", false});
+        CHECK(escape<8>("bbbbabb", "a", "aa") == e{"bbbbaabb", true});
+
+        CHECK(escape<7>("bbbbbab", "a", "aa") == e{"bbbb...", false});
+        CHECK(escape<8>("bbbbbab", "a", "aa") == e{"bbbbbaab", true});
+
+        CHECK(escape<7>("bbbbbba", "a", "aa") == e{"bbbb...", false});
+        CHECK(escape<8>("bbbbbba", "a", "aa") == e{"bbbbbbaa", true});
+    }
+
 #if SNITCH_WITH_EXCEPTIONS
     SECTION("with replacement smaller than pattern") {
         assertion_exception_enabler enabler;
 
         CHECK_THROWS_WHAT(
             escape<5>("abaca", "aa", "a"), assertion_exception,
-            "escape_all() requires a replacement that is longer than the pattern");
+            "escape_all_or_truncate() requires a replacement that is longer than the pattern");
+    }
+#endif
+}
+
+TEST_CASE("escape_all_or_truncate multi", "[utility]") {
+    using namespace escape_test;
+    using e = escape_expected;
+    using s = snitch::escape_spec;
+
+    SECTION("different value") {
+        constexpr auto escapes1 = snitch::small_vector{s{"a", "bb"}};
+        CHECK(escape<5>("abaca", escapes1) == e{"bb...", false});
+        CHECK(escape<6>("abaca", escapes1) == e{"bbb...", false});
+        CHECK(escape<7>("abaca", escapes1) == e{"bbb...", false});
+        CHECK(escape<8>("abaca", escapes1) == e{"bbbbbcbb", true});
+        CHECK(escape<9>("abaca", escapes1) == e{"bbbbbcbb", true});
+
+        constexpr auto escapes2 = snitch::small_vector{s{"b", "aa"}};
+        CHECK(escape<6>("ababaa", escapes2) == e{"aaa...", false});
+        CHECK(escape<7>("ababaa", escapes2) == e{"aaaa...", false});
+        CHECK(escape<8>("ababaa", escapes2) == e{"aaaaaaaa", true});
+        CHECK(escape<9>("ababaa", escapes2) == e{"aaaaaaaa", true});
+    }
+
+    SECTION("same value") {
+        constexpr auto escapes = snitch::small_vector{s{"a", "aa"}};
+        CHECK(escape<5>("abaca", escapes) == e{"aa...", false});
+        CHECK(escape<6>("abaca", escapes) == e{"aab...", false});
+        CHECK(escape<7>("abaca", escapes) == e{"aab...", false});
+        CHECK(escape<8>("abaca", escapes) == e{"aabaacaa", true});
+        CHECK(escape<9>("abaca", escapes) == e{"aabaacaa", true});
+    }
+
+    SECTION("same value different spec") {
+        // Ensures that a string replacement is never searched for other patterns, which
+        // could cause infinitel loops.
+        constexpr auto escapes = snitch::small_vector{s{"b", "aa"}, s{"a", "cc"}, s{"c", "bb"}};
+        CHECK(escape<10>("abaca", escapes) == e{"ccaaccbbcc", true});
+    }
+
+    SECTION("no match") {
+        constexpr auto escapes = snitch::small_vector{s{"t", "aa"}};
+        CHECK(escape<5>("abaca", escapes) == e{"abaca", true});
+        CHECK(escape<6>("abaca", escapes) == e{"abaca", true});
+    }
+
+    SECTION("with replacement bigger than capacity") {
+        constexpr auto escapes1 = snitch::small_vector{s{"a", "abcdefghijklmnopqrst"}};
+        CHECK(escape<5>("abaca", escapes1) == e{"...", false});
+
+        constexpr auto escapes2 = snitch::small_vector{s{"b", "abcdefghijklmnopqrst"}};
+        CHECK(escape<5>("abaca", escapes2) == e{"a...", false});
+    }
+
+    SECTION("with pattern bigger than capacity") {
+        constexpr auto escapes = snitch::small_vector{
+            s{"abacaabcdefghijklmqrst", "abcdefghijklmnopqrstabcdefghijklmnopqrst"}};
+        CHECK(escape<5>("abaca", escapes) == e{"abaca", true});
+    }
+
+    SECTION("optimise overflow") {
+        constexpr auto escapes1 = snitch::small_vector{s{"a", "aa"}};
+
+        CHECK(escape<7>("abbbbbb", escapes1) == e{"aabb...", false});
+        CHECK(escape<8>("abbbbbb", escapes1) == e{"aabbbbbb", true});
+
+        CHECK(escape<7>("babbbbb", escapes1) == e{"baab...", false});
+        CHECK(escape<8>("babbbbb", escapes1) == e{"baabbbbb", true});
+
+        CHECK(escape<7>("bbabbbb", escapes1) == e{"bbaa...", false});
+        CHECK(escape<8>("bbabbbb", escapes1) == e{"bbaabbbb", true});
+
+        CHECK(escape<7>("bbbabbb", escapes1) == e{"bbb...", false});
+        CHECK(escape<8>("bbbabbb", escapes1) == e{"bbbaabbb", true});
+
+        CHECK(escape<7>("bbbbabb", escapes1) == e{"bbbb...", false});
+        CHECK(escape<8>("bbbbabb", escapes1) == e{"bbbbaabb", true});
+
+        CHECK(escape<7>("bbbbbab", escapes1) == e{"bbbb...", false});
+        CHECK(escape<8>("bbbbbab", escapes1) == e{"bbbbbaab", true});
+
+        CHECK(escape<7>("bbbbbba", escapes1) == e{"bbbb...", false});
+        CHECK(escape<8>("bbbbbba", escapes1) == e{"bbbbbbaa", true});
+
+        constexpr auto escapes2 = snitch::small_vector{s{"a", "aa"}, s{"c", "cc"}};
+
+        CHECK(escape<7>("abbbbbc", escapes2) == e{"aabb...", false});
+        CHECK(escape<8>("abbbbbc", escapes2) == e{"aabbb...", false});
+        CHECK(escape<9>("abbbbbc", escapes2) == e{"aabbbbbcc", true});
+
+        CHECK(escape<7>("babbbcb", escapes2) == e{"baab...", false});
+        CHECK(escape<8>("babbbcb", escapes2) == e{"baabb...", false});
+        CHECK(escape<9>("babbbcb", escapes2) == e{"baabbbccb", true});
+
+        CHECK(escape<7>("bbabcbb", escapes2) == e{"bbaa...", false});
+        CHECK(escape<8>("bbabcbb", escapes2) == e{"bbaab...", false});
+        CHECK(escape<9>("bbabcbb", escapes2) == e{"bbaabccbb", true});
+
+        CHECK(escape<7>("bbbacbb", escapes2) == e{"bbb...", false});
+        CHECK(escape<8>("bbbacbb", escapes2) == e{"bbbaa...", false});
+        CHECK(escape<9>("bbbacbb", escapes2) == e{"bbbaaccbb", true});
+
+        CHECK(escape<7>("bbbcabb", escapes2) == e{"bbb...", false});
+        CHECK(escape<8>("bbbcabb", escapes2) == e{"bbbcc...", false});
+        CHECK(escape<9>("bbbcabb", escapes2) == e{"bbbccaabb", true});
+
+        CHECK(escape<7>("bbcbabb", escapes2) == e{"bbcc...", false});
+        CHECK(escape<8>("bbcbabb", escapes2) == e{"bbccb...", false});
+        CHECK(escape<9>("bbcbabb", escapes2) == e{"bbccbaabb", true});
+
+        CHECK(escape<7>("bcbbbab", escapes2) == e{"bccb...", false});
+        CHECK(escape<8>("bcbbbab", escapes2) == e{"bccbb...", false});
+        CHECK(escape<9>("bcbbbab", escapes2) == e{"bccbbbaab", true});
+
+        CHECK(escape<7>("cbbbbba", escapes2) == e{"ccbb...", false});
+        CHECK(escape<8>("cbbbbba", escapes2) == e{"ccbbb...", false});
+        CHECK(escape<9>("cbbbbba", escapes2) == e{"ccbbbbbaa", true});
+    }
+
+#if SNITCH_WITH_EXCEPTIONS
+    SECTION("with replacement smaller than pattern") {
+        assertion_exception_enabler enabler;
+
+        constexpr auto escapes1 = snitch::small_vector{s{"aa", "a"}};
+
+        CHECK_THROWS_WHAT(
+            escape<5>("abaca", escapes1), assertion_exception,
+            "escape_all_or_truncate() requires a replacement that is longer than the pattern");
+
+        constexpr auto escapes2 = snitch::small_vector{s{"b", "bb"}, s{"aa", "a"}};
+
+        CHECK_THROWS_WHAT(
+            escape<5>("abaca", escapes2), assertion_exception,
+            "escape_all_or_truncate() requires a replacement that is longer than the pattern");
     }
 #endif
 }
