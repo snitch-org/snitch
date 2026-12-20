@@ -618,7 +618,7 @@
   </TestCase>
   <TestCase name="test escape very long mixed" tags="" filename="*reporter_catch2_xml.cpp" line="*">
     <Failure filename="*reporter_catch2_xml.cpp" line="*">
-      &lt;&amp;...
+      &lt;&amp;xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...
     </Failure>
     <OverallResult success="false" skips="0" durationInSeconds="*"/>
   </TestCase>

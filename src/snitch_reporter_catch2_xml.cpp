@@ -19,13 +19,17 @@ struct key_value {
 };
 
 bool escape(small_string_span string) noexcept {
-    // Run every pass even after one truncates: what was kept must still be escaped.
-    bool complete = escape_all_or_truncate(string, "&", "&amp;");
-    complete      = escape_all_or_truncate(string, "\"", "&quot;") && complete;
-    complete      = escape_all_or_truncate(string, "'", "&apos;") && complete;
-    complete      = escape_all_or_truncate(string, "<", "&lt;") && complete;
-    complete      = escape_all_or_truncate(string, ">", "&gt;") && complete;
-    return complete;
+    constexpr auto escapes = small_vector{
+        // clang-format off
+        escape_spec{"&",  "&amp;"},
+        escape_spec{"\"", "&quot;"},
+        escape_spec{"'",  "&apos;"},
+        escape_spec{"<",  "&lt;"},
+        escape_spec{">",  "&gt;"},
+        // clang-format on
+    };
+
+    return escape_all_or_truncate(string, escapes);
 }
 
 small_string<max_message_length> make_escaped(std::string_view string) noexcept {

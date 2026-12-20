@@ -26,10 +26,18 @@ struct key_value {
 };
 
 bool escape(small_string_span string) noexcept {
-    return escape_all_or_truncate(string, "|", "||") && escape_all_or_truncate(string, "'", "|'") &&
-           escape_all_or_truncate(string, "\n", "|n") &&
-           escape_all_or_truncate(string, "\r", "|r") &&
-           escape_all_or_truncate(string, "[", "|[") && escape_all_or_truncate(string, "]", "|]");
+    constexpr auto escapes = small_vector{
+        // clang-format off
+        escape_spec{"|",  "||"},
+        escape_spec{"'",  "|'"},
+        escape_spec{"\n", "|n"},
+        escape_spec{"\r", "|r"},
+        escape_spec{"[",  "|["},
+        escape_spec{"]",  "|]"},
+        // clang-format on
+    };
+
+    return escape_all_or_truncate(string, escapes);
 }
 
 template<typename T>
