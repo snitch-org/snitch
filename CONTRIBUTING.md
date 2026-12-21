@@ -4,6 +4,7 @@
 
 - [Who can contribute](#who-can-contribute)
     - [External contributors](#external-contributors)
+    - [Robots and automated coding agents](#robots-and-automated-coding-agents)
     - [The team](#the-team)
         - [Maintainers](#maintainers)
         - [Mediators](#mediators)
@@ -21,6 +22,21 @@
 ### External contributors
 
 Contributions to the source code are welcome from anyone, whether they are part of the [_snitch_ team](#the-team) or not! Simply follow the rules laid out below. If you are not familiar with contributing to an open-source project, feel free to open a [Discussion](https://github.com/snitch-org/snitch/discussions/categories/ideas) and ask for guidance. Regardless, you will receive help all the way, and particularly during the code review.
+
+
+### Robots and automated coding agents
+
+Contributions created by robots or coding agents, with little to no involvement from a human, are allowed with some limitations. These contributions must comply with all the rules listed in this document. In addition, to protect maintainers and preserve the quality of _snitch_, these contributions will only be allowed if they are championed, understood, and owned by a human user. In practice, this means:
+
+ - Robots and coding agents must make it clear that they are not humans. This should ideally be disclosed upfront in any issue or pull request being opened.
+
+ - Robots and coding agents can only submit contributions on behalf of a designated human contributor. This designated human is clearly identifiable, either in the Pull Request description, commit authorship, or in the account information of the robot or agent proposing the change.
+
+ - The designated human must remain fully responsible for the contribution as if they had written it themselves. This means the designated human is responsible for the contribution's quality, correctness, adequacy to the problem being solved, and any legal aspects (e.g., copyright).
+
+ - The designated human must be able to take over the contribution from the robot or agent at any point during the process. This includes being able to explain the contribution, its spirit and detailed implementation, as well as responding to review comments, if requested by another user.
+
+Contributions that do not follow the above may be ignored, rejected, or taken over at the discretion of maintainers.
 
 
 ### The team
@@ -95,7 +111,7 @@ In case a disagreement degenerates into a personal conflict, a similar process w
 
 ## Joining the team!
 
-Do you like _snitch_ and want to contribute more frequently to it, maybe even influence design decisions for new features? You can request to become a maintainer. The process is open to anyone; you only have to successfully contribute one non-trivial change as an external contributor, following the instructions above (i.e., more than just fixing a typo in the readme, for example). Then, contact one of the maintainers to request to be included in the team. You should be accepted and on-boarded in the team immediately. Maintainers may also invite you to the team spontaneously if they value your contributions. You are always free to refuse this invitation and remain an external contributor, if that is your wish.
+Do you like _snitch_ and want to contribute more frequently to it, maybe even influence design decisions for new features? You can request to become a maintainer. The process is open to anyone; you only have to successfully contribute one non-trivial change as an external contributor, following the instructions above (i.e., more than just fixing a typo in the readme, for example). This must be a contribution you have created yourself, not using a robot or coding agent. Then, contact one of the maintainers to request to be included in the team. You should be accepted and on-boarded in the team immediately. Maintainers may also invite you to the team spontaneously if they value your contributions. You are always free to refuse this invitation and remain an external contributor, if that is your wish.
 
 Joining the team as a maintainer comes with no responsibility to commit time or effort; however much you can give is enough. However, becoming a maintainer puts you in a position of leadership within the community, therefore you will be responsible for following the [code of conduct](CODE_OF_CONDUCT.md). Breaching this code may result in you being removed from the team.
 
