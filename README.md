@@ -322,7 +322,7 @@ This is similar to `TEST_CASE`, except that the test body is interpreted "as if"
 
 `TEMPLATE_TEST_CASE_METHOD(FIXTURE, NAME, TAGS, TYPES...) { /* test code for TestType */ }`
 
-This declares a test case for each type in `TYPES...`. The fixture must be a class template, instantiated as `FIXTURE<TestType>`. Within the test body, the current type can be accessed as `TestType`. If you tend to reuse the same list of types for multiple test cases, then `TEMPLATE_LIST_TEST_CASE_METHOD()` is recommended instead.
+This is similar to `TEST_CASE_METHOD`, except that it declares a new test case for each of the types listed in `TYPES...`. The `FIXTURE` class must be a class template. Within the test body, the current type can be accessed as `TestType`. If you tend to reuse the same list of types for multiple test cases, then `TEMPLATE_LIST_TEST_CASE_METHOD()` is recommended instead.
 
 
 `TEMPLATE_LIST_TEST_CASE_METHOD(FIXTURE, NAME, TAGS, TYPES) { /* test code for TestType */ }`
